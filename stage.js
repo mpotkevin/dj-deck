@@ -1,4 +1,4 @@
-import { bird, tint, miniDance } from './brand.js?v=7f5e826b';
+import { bird, tint, miniDance } from './brand.js?v=0f32c3b8';
 // 3D 舞台：前景是雙盤與混音器，後景依年代換場
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ERAS } from './engine.js?v=7f5e826b';
+import { ERAS } from './engine.js?v=0f32c3b8';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), PI = Math.PI, TAU = PI * 2, FLOOR = -2.6;
 const std = (c, r = .5, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: m > .5 ? .75 : .22, ...o });
@@ -387,7 +387,7 @@ export class Stage {
     else if (shot === 'high') { P = V(sw * 2.4, 3.6, 1.2); K = V(0, -.6, -9); }
     else if (shot === 'mix') { P = V(sw * .5, 2.3 * f, 2.7 * f); K = V(0, .25, -.35); }
     else { const s = shot === 'd0' ? -1 : 1; P = V(s * (1.9 + .5) + sw * .3, 1.75 * f, 2.35 * f); K = V(s * 1.72, .22, -.35); }
-    if (this.ex && !live.isYt) { P = V(0, 3.7, 5.3); K = V(0, as < 1 ? -.5 : .05, -6.2); if (foc) { const tv = Math.tan(this.cam.fov * PI / 360), d = Math.max(2.6 / tv, 1.8 / (tv * as)), hh = d * tv, y = this.cb.position.y - 2.54 - ((as < 1 ? .2 : .14) + (this.coach.sit ? .05 : 0)) * 2 * hh + hh; P = V(0, y + .5, -6 + d); K = V(0, y, -6); } }
+    if (this.ex && !live.isYt) { P = V(0, 3.7, 5.3); K = V(0, as < 1 ? -.5 : .05, -6.2); if (foc) { const tv = Math.tan(this.cam.fov * PI / 360), d = Math.max(2.6 / tv, 1.8 / (tv * as)), hh = d * tv, y = this.cb.position.y - 2.54 - ((as < 1 ? .235 : .14) + (this.coach.sit ? .05 : 0)) * 2 * hh + hh; P = V(0, y + .5, -6 + d); K = V(0, y, -6); } }
     if (cin) [P, K] = this.cinCam();
     if (this.play && !live.isYt) { const hw = as < 1 ? 1.15 : 3.15, hh = as < 1 ? 1.3 : 1.12, d = Math.max(hw / Math.tan(hf / 2), hh / Math.tan(this.cam.fov * PI / 360)); P = V(0, d * .93 + .3, d * .36); K = V(0, .2, .02); }
     const sm = 1 - Math.exp(-dt * (cin || this.play ? 3.2 : 1.7)); this.cams.pos.lerp(P, sm); this.cams.look.lerp(K, sm); if (!this.init) { this.cams.pos.copy(P); this.cams.look.copy(K); this.init = 1; } this.cam.position.copy(this.cams.pos); if (!cin && !this.play) this.cam.position.y += pop * .008; this.cam.lookAt(this.cams.look);

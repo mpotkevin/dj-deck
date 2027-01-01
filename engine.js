@@ -1,7 +1,7 @@
 // 播放、分析、接歌決策
-import { WAVES } from './waves.js?v=7f5e826b';
-import { FX } from './fx.js?v=7f5e826b';
-import { YT, canYT, Bridge } from './youtube.js?v=7f5e826b';
+import { WAVES } from './waves.js?v=0f32c3b8';
+import { FX } from './fx.js?v=0f32c3b8';
+import { YT, canYT, Bridge } from './youtube.js?v=0f32c3b8';
 export const ERAS = {
   oldies: { name: '懷舊老歌', year: '1970', word: 'Oldies', font: 'Lobster',          c: ['#ffa36b', '#2f6fb5', '#fff0dc'], bg: '#0b1c33', panel: '#122a49' },
   swing:  { name: '搖擺爵士', year: '1930', word: 'Swing',  font: 'Limelight',        c: ['#e0a63a', '#a3202e', '#f7e6c0'], bg: '#1f0a0d', panel: '#2d1014' },
@@ -62,7 +62,7 @@ export class Engine extends EventTarget {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
     c.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    await c.audioWorklet.addModule('mixer-worklet.js?v=7f5e826b');
+    await c.audioWorklet.addModule('mixer-worklet.js?v=0f32c3b8');
     const w = this.node = new AudioWorkletNode(c, 'dj-mixer', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
     this.master = c.createGain(); this.master.gain.value = this.vol ?? .9;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 3;
@@ -216,7 +216,8 @@ export class Engine extends EventTarget {
     if (!ok) { bd.end(.8); this.br = null; this.mixing = null; A.play = false; this.live = to; this.cur = this.nextIdx; this.emit('error', '這部影片不能在外面的網頁播放，換下一首。'); if (this.fails++ < this.list.length && await this.prepare()) this.cross(); return; }
     B.play = true; bd.end(2.6); run(.45, 1, 2.6, 'p'); await run(0, 1, 2.6, 'q'); this.br = null; if (!B.isYt) this.yt?.show(false); this.landed(to);
   }
-  async mixNow() { if (this.man) { if (this.auto) return; this.auto = setInterval(() => { const m = this.man; if (!m) { clearInterval(this.auto); this.auto = 0; return; } m.p = Math.min(1, m.p + .03); if (m.p >= 1) { clearInterval(this.auto); this.auto = 0; this.xdrop(true); } }, 40); return; } if (!this.started || this.mixing || this.br) return; if (this.hold) this.toggle(); if (this.deck[1 - this.live].loading) { this.emit('note', '下一首還在上盤，馬上好。'); return; } this.arm(true); this.emit('note', '下個段落開始接歌'); }
+  async prev() { if (!this.started) return; if (this.mixing || this.br || this.man) return this.emit('note', '正在接歌，等一下再換'); if (this.hold) this.toggle(); if (this.cur <= 0 || this.list.length < 2) { this.seekTo?.(0); return this.emit('note', '從頭播這首'); } if (await this.prepare(this.cur - 1)) { this.arm(true); this.emit('note', '下個段落回到上一首'); } }
+  async mixNow() { if (this.man) { if (this.auto) return; this.auto = setInterval(() => { const m = this.man; if (!m) { clearInterval(this.auto); this.auto = 0; return; } m.p = Math.min(1, m.p + .03); if (m.p >= 1) { clearInterval(this.auto); this.auto = 0; this.xdrop(true); } }, 40); return; } if (!this.started || this.mixing || this.br) return; if (this.hold) this.toggle(); if (this.deck[1 - this.live].loading) { this.emit('note', '下一首還在上盤，馬上好。'); return; } this.arm(true); this.emit('note', '好，下個段落就換歌'); }
   // 選一首歌：排在目前這首後面，載好就接
   async next(id, now = true) {
     if (!this.started) { let i = this.list.indexOf(id); if (i < 0) { this.list.unshift(id); i = 0; } return this.start(i); }

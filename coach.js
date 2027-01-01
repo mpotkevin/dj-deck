@@ -1,5 +1,6 @@
-import { HIP, dancePose, rig } from './dancer.js?v=7f5e826b';
-import { OUTFITS, wardrobe } from './outfits.js?v=7f5e826b';
+import { HIP, dancePose, rig } from './dancer.js?v=0f32c3b8';
+import { REAL, loadMoves, realPose, realRig } from './mocap.js?v=0f32c3b8';
+import { OUTFITS, wardrobe } from './outfits.js?v=0f32c3b8';
 export { OUTFITS };
 // 帶運動的教練：直接沿用「職能治療師 3D角色素材」，只控制動作
 const H = (L, R, w) => ({ L: { p: L[0], dir: L[1], back: L[2], fist: 0, w }, R: { p: R[0], dir: R[1], back: R[2], fist: 0, w } }), UP = [0, 1, 0], BK = [0, 0, -1], FW = [0, 0, 1];
@@ -16,21 +17,21 @@ export const MOVES = [
 ];
 const script = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.append(e); });
 export class Coach {
-  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 720; this.cv.height = 1020; this.x = this.cv.getContext('2d'); this.sit = false; this.slow = true; this.outfit = 'sport'; this.ready = false; this.lag = -.03; this.style = 'hip'; this.P = null; } // style：hip 街舞風、fit 健康操
-  get list() { return this.style === 'hip' ? HIP : MOVES; }
-  load() { return this.p ??= (async () => { if (!window.THREE) await script('coach/three.min.js'); if (!window.OTCharacter) await script('coach/character.js'); this.ch = await window.OTCharacter.create(); const go = rig(this.ch); this.wd = wardrobe(this.ch); this.ch.scene.onBeforeRender = () => { if (this.D) go(this.D, this.sit); this.wd.frame(this.beatNow || 0, this.sit); this.ch.man.updateMatrixWorld(true); }; this.ready = true; })(); }
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 720; this.cv.height = 1020; this.x = this.cv.getContext('2d'); this.sit = false; this.slow = true; this.outfit = 'sport'; this.ready = false; this.lag = -.03; this.style = 'real'; this.P = null; } // style：hip 街舞風、fit 健康操
+  get list() { return this.style === 'real' && REAL.length ? REAL : this.style === 'fit' ? MOVES : HIP; }
+  load() { return this.p ??= (async () => { if (!window.THREE) await script('coach/three.min.js'); if (!window.OTCharacter) await script('coach/character.js'); this.ch = await window.OTCharacter.create(); const go = rig(this.ch); await loadMoves().catch(e => console.error(e)); const real = REAL.length ? realRig(this.ch, go.legs) : null; this.wd = wardrobe(this.ch); this.ch.scene.onBeforeRender = () => { if (this.M) real(this.M, this.sit, this.beatNow); else if (this.D) go(this.D, this.sit); this.wd.frame(this.beatNow || 0, this.sit); this.ch.man.scale.setScalar(.74); this.ch.man.updateMatrixWorld(true); }; this.ready = true; })(); }
   // 連續的拍子：換歌或跳段落時，八拍不會斷掉，動作也不會跳
   clock(raw, id) { if (!Number.isFinite(raw)) return this.tot || 0; if (this.tot != null && (id !== this.id || Math.abs(raw - this.lr) > 2)) this.off = Math.round((this.tot - raw) / 8) * 8; else if (this.tot == null) this.off = 0; this.id = id; this.lr = raw; return this.tot = Math.max(0, raw + this.off); }
   // 每個動作做 32 拍（四個八拍），最後 8 拍預告下一個。姿勢剛好在拍點上到位、停一下再收回：慢的是 1 到位、2 收回；快的是每拍都到位
   at(beat) {
-    const b = Math.max(0, beat), len = 32, u = this.slow ? 2 : 1, L = this.list, i = Math.floor((b + u / 2) / len) % L.length, r = b / u, f = r % 1, a = .3, e = v => v * v * (3 - 2 * v);
+    const b = Math.max(0, beat), len = 32, u = this.slow ? 2 : 1, L = this.list, sh = L === REAL ? 0 : u / 2, i = Math.floor((b + sh) / len) % L.length, r = b / u, f = r % 1, a = .3, e = v => v * v * (3 - 2 * v);
     const w = f > 1 - a ? e((f - 1 + a) / a) : f < .5 - a ? 1 : f < .5 ? 1 - e((f - .5 + a) / a) : 0;
-    return { m: L[i], prev: L[(i + L.length - 1) % L.length], next: L[(i + 1) % L.length], w, s: Math.floor(r + .5) % 2, count: Math.floor(b) % 8 + 1, left: len - (b + u / 2) % len, name: m => this.sit && m.sit || m.n };
+    return { m: L[i], prev: L[(i + L.length - 1) % L.length], next: L[(i + 1) % L.length], w, s: Math.floor(r + .5) % 2, count: Math.floor(b) % 8 + 1, left: len - (b + sh) % len, name: m => this.sit && m.sit || m.n };
   }
   draw(beat, run, t) {
-    if (!this.ready) return; const P = window.OTCharacter.pose(), a = this.at(beat), hip = this.style === 'hip'; P.stand = !this.sit; P.g.t = t; P.g.mood = t % 4 > 3.86 ? 'blink' : 'joy'; this.beatNow = beat; this.D = null;
-    if (hip) this.D = dancePose(run ? b => this.at(b) : b => ({ ...this.at(b), m: HIP[0], prev: HIP[0], w: 0 }), run ? beat : t * .5, this.sit, this.slow ? 2 : 1);
+    if (!this.ready) return; const P = window.OTCharacter.pose(), a = this.at(beat), rl = this.style === 'real' && REAL.length, hip = !rl && this.style !== 'fit'; this.M = null; P.stand = !this.sit; P.g.t = t; P.g.mood = t % 4 > 3.86 ? 'blink' : 'joy'; this.beatNow = beat; this.D = null;
+    if (rl) this.M = realPose(run ? a : { ...a, m: REAL[0], prev: REAL[0], left: 32 - (t * .9 % 16) }, run ? beat : 0, this.slow && run ? 2 : 1); else if (hip) this.D = dancePose(run ? b => this.at(b) : b => ({ ...this.at(b), m: HIP[0], prev: HIP[0], w: 0 }), run ? beat : t * .5, this.sit, this.slow ? 2 : 1);
     else if (run) { a.m.draw(P, a.w, a.s, this.sit); P.nod = Math.max(P.nod || 0, .5 * Math.max(0, Math.cos(beat % 1 * Math.PI * 2))); }
-    this.x.clearRect(0, 0, 720, 1020); this.ch.draw(this.x, 360, 866, 1, P, { outfit: this.wd.wear(this.outfit), yaw: 0 }); return a;
+    this.x.clearRect(0, 0, 720, 1020); this.ch.draw(this.x, 360, 866, .82 / .74, P, { outfit: this.wd.wear(this.outfit), yaw: 0 }); return a;
   }
 }

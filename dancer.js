@@ -30,13 +30,16 @@ export function rig(ch) {
   const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), ax = (a, t) => Q().setFromAxisAngle(a, t), eu = r => ax(Y, r[1]).multiply(ax(Z, -r[2])).multiply(ax(X, r[0])), put = (n, p, q) => { B[n].position.copy(p); B[n].quaternion.copy(q); }, kid = (n, p) => R[n].clone().sub(R[p]).applyQuaternion(B[p].quaternion).add(B[p].position);
   const fr = (a, b) => { const x = a.clone().normalize(), y = b.clone().addScaledVector(x, -b.dot(x)).normalize(); return new T.Matrix4().makeBasis(x, y, x.clone().cross(y)); }, turn = (a0, s0, a1, s1) => Q().setFromRotationMatrix(fr(a1, s1).multiply(fr(a0, s0).transpose()));
   const ik = (a, b, l1, l2, pole) => { const d = b.clone().sub(a), L = Math.min(d.length(), (l1 + l2) * .995); d.normalize(); const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(); return [a.clone().addScaledVector(d, x).addScaledVector(p, h), a.clone().addScaledVector(d, L)]; };
-  return function (D, sit) {
+  const leg = (i, f, sit) => {
+    const m = i ? 1 : -1, n = i ? 'L_' : 'R_', yaw = ax(Y, f[4]), fq = yaw.clone().multiply(ax(X, f[3])), hip = kid(n + 'Thigh', 'Pelvis'), a0 = R[n + 'Foot'], toe = R[n + 'Toe0'], pv = f[3] >= 0 ? V(toe.x, 0, toe.z) : V(a0.x, 0, a0.z - .05), off = a0.clone().sub(pv);
+    const an = V(f[0], f[1], f[2] + (sit ? .395 : 0)).add(V(pv.x - a0.x, 0, pv.z).applyQuaternion(yaw)).add(off.applyQuaternion(fq)), l1 = R[n + 'Thigh'].distanceTo(R[n + 'Calf']), l2 = R[n + 'Calf'].distanceTo(a0), [kn, a] = ik(hip, an, l1, l2, sit ? V(m * .12, 1, .5) : V(m * .22 + f[4] * .8, .1, 1)), d1 = kn.clone().sub(hip), d2 = a.clone().sub(kn), hg = d1.clone().cross(d2).normalize();
+    if (hg.x < 0) hg.negate(); put(n + 'Thigh', hip, turn(R[n + 'Calf'].clone().sub(R[n + 'Thigh']), X, d1, hg)); put(n + 'Calf', kn, turn(a0.clone().sub(R[n + 'Calf']), X, d2, hg)); put(n + 'Foot', a, fq); put(n + 'Toe0', kid(n + 'Toe0', n + 'Foot'), f[1] < .04 && f[3] > 0 ? yaw : fq);
+  };
+  const go = function (D, sit) {
     const hp = V(D.hip[0], (sit ? .505 : .872) + D.hip[1], D.hip[2]), pq = eu(D.hr).multiply(ax(X, -.05)), cq = eu(D.ch), s = t => pq.clone().slerp(cq, t);
     put('Pelvis', hp, pq); put('Spine', kid('Spine', 'Pelvis'), s(.3)); put('Spine1', kid('Spine1', 'Spine').add(V(D.cs[0] * .4, 0, D.cs[2] * .4)), s(.68)); put('Spine2', kid('Spine2', 'Spine1').add(V(D.cs[0] * .6, 0, D.cs[2] * .6)), cq); const hq = eu(D.hd).multiply(ax(X, .03)); put('Neck', kid('Neck', 'Spine2'), cq.clone().slerp(hq, .5)); put('Head', kid('Head', 'Neck'), hq);
     [0, 1].forEach(i => {
-      const m = i ? 1 : -1, n = i ? 'L_' : 'R_', f = D.f[i], yaw = ax(Y, f[4]), fq = yaw.clone().multiply(ax(X, f[3])), hip = kid(n + 'Thigh', 'Pelvis'), a0 = R[n + 'Foot'], toe = R[n + 'Toe0'], pv = f[3] >= 0 ? V(toe.x, 0, toe.z) : V(a0.x, 0, a0.z - .05), off = a0.clone().sub(pv);
-      const an = V(f[0], f[1], f[2] + (sit ? .395 : 0)).add(V(pv.x - a0.x, 0, pv.z).applyQuaternion(yaw)).add(off.applyQuaternion(fq)), l1 = R[n + 'Thigh'].distanceTo(R[n + 'Calf']), l2 = R[n + 'Calf'].distanceTo(a0), [kn, a] = ik(hip, an, l1, l2, sit ? V(m * .12, 1, .5) : V(m * .22 + f[4] * .8, .1, 1)), d1 = kn.clone().sub(hip), d2 = a.clone().sub(kn), hg = d1.clone().cross(d2).normalize();
-      if (hg.x < 0) hg.negate(); put(n + 'Thigh', hip, turn(R[n + 'Calf'].clone().sub(R[n + 'Thigh']), X, d1, hg)); put(n + 'Calf', kn, turn(a0.clone().sub(R[n + 'Calf']), X, d2, hg)); put(n + 'Foot', a, fq); put(n + 'Toe0', kid(n + 'Toe0', n + 'Foot'), f[1] < .04 && f[3] > 0 ? yaw : fq);
+      const m = i ? 1 : -1, n = i ? 'L_' : 'R_'; leg(i, D.f[i], sit);
       const h = D.h[i], c0 = R.Spine2, tp = V(h[0], h[1], h[2]).sub(c0).applyQuaternion(cq).add(B.Spine2.position); put(n + 'Clavicle', kid(n + 'Clavicle', 'Spine2').add(V(0, D.sh[i] * .5, 0)), cq.clone().premultiply(ax(Z, m * (D.sh[i] * 4))));
       const sh = kid(n + 'UpperArm', n + 'Clavicle'), u0 = R[n + 'Forearm'].clone().sub(R[n + 'UpperArm']), f0 = R[n + 'Hand'].clone().sub(R[n + 'Forearm']), n0 = u0.clone().cross(f0).normalize(), [el, wr] = ik(sh, tp, u0.length(), f0.length(), V(m * (.55 + D.el[i]), -.75, -.55 + .3 * D.el[i])), ud = el.clone().sub(sh), fa = wr.clone().sub(el), hn = ud.clone().cross(fa).normalize(), qf = turn(f0, n0, fa, hn);
       put(n + 'UpperArm', sh, turn(u0, n0, ud, hn)); put(n + 'Forearm', el, qf); const F0 = R[n + 'Finger2'].clone().sub(R[n + 'Hand']).normalize(), W0 = R[n + 'Finger4'].clone().sub(R[n + 'Finger1']), b0 = F0.clone().cross(W0).multiplyScalar(m).normalize(); let qh = qf.clone();
@@ -45,4 +48,5 @@ export function rig(ch) {
       const ca = b0.clone().cross(F0).normalize(), cu = h[3]; for (let g = 1; g < 5; g++) { let p = 'Hand', t = 0;['', '1', '2'].forEach((j, z) => { t += cu * 1.42 * [1, 1.12, .75][z]; const nm = `${n}Finger${g}${j}`; put(nm, kid(nm, n + p), qh.clone().multiply(ax(ca, t))); p = `Finger${g}${j}`; }); } { let p = 'Hand';['', '1', '2'].forEach((j, z) => { const nm = `${n}Finger0${j}`; put(nm, kid(nm, n + p), qh.clone().multiply(ax(ca, cu * [.2, .6, 1][z]))); p = `Finger0${j}`; }); }
     });
   };
+  go.legs = fs => fs.forEach((f, i) => leg(i, f, true)); return go;
 }
