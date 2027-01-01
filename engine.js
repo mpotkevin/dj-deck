@@ -1,6 +1,7 @@
 // 播放、分析、接歌決策
-import { WAVES } from './waves.js';
-import { YT, canYT, Bridge } from './youtube.js';
+import { WAVES } from './waves.js?v=d90254bd';
+import { FX } from './fx.js?v=d90254bd';
+import { YT, canYT, Bridge } from './youtube.js?v=d90254bd';
 export const ERAS = {
   oldies: { name: '懷舊老歌', year: '1970', word: 'Oldies', font: 'Lobster',          c: ['#ffa36b', '#2f6fb5', '#fff0dc'], bg: '#0b1c33', panel: '#122a49' },
   swing:  { name: '搖擺爵士', year: '1930', word: 'Swing',  font: 'Limelight',        c: ['#e0a63a', '#a3202e', '#f7e6c0'], bg: '#1f0a0d', panel: '#2d1014' },
@@ -11,6 +12,8 @@ export const ERAS = {
   night:  { name: '台灣夜市', year: '2000', word: 'Night market', font: 'Bungee',   c: ['#ffc22e', '#d8361f', '#fff1d0'], bg: '#0c1a2e', panel: '#14273f' },
   beach:  { name: '海邊派對', year: '2015', word: 'Beach',  font: 'Pacifico',         c: ['#ffb25a', '#0f8ba3', '#fff4e2'], bg: '#08303c', panel: '#0d4250' },
   club:   { name: '現代夜店', year: '現在', word: 'Club',   font: 'Syncopate',        c: ['#5cf2c8', '#4b7dff', '#e9fffa'], bg: '#05090d', panel: '#0d161d' },
+  sport:  { name: '運動派對', year: '動起來', word: 'Sport', font: 'Anton',          c: ['#ff6a2b', '#1463d8', '#ffffff'], bg: '#08224a', panel: '#0e2f63' },
+  cinema: { name: '電影院', year: '', word: 'Cinema',   font: 'Limelight',        c: ['#e3b25a', '#a3202e', '#fbeed6'], bg: '#160709', panel: '#24100f' },
   space:  { name: '太空未來', year: '未來', word: 'Space',  font: 'Michroma',         c: ['#8fe3ff', '#ff7a4a', '#f0f8ff'], bg: '#0b0f18', panel: '#171e2c' },
 };
 export const TRACKS = [
@@ -21,9 +24,11 @@ export const TRACKS = [
   ['synth1', 'synth', '霓虹公路', 116, 'D 小調', .05, 135], ['synth3', 'synth', '卡農一九八五', 114, 'D 大調', .05, 137], ['synth2', 'synth', '午夜電台', 112, 'D 小調', .05, 140],
   ['hiphop2', 'hiphop', '球場派對', 102, 'G 小調', .05, 125], ['hiphop3', 'hiphop', '山大王嘻哈', 98, 'D 小調', .05, 120], ['hiphop1', 'hiphop', '街角錄音帶', 94, 'D 小調', .05, 125],
   ['beach1', 'beach', '夕陽沙灘', 108, 'A 小調', .05, 127], ['club1', 'club', '凌晨兩點', 124, 'A 小調', .05, 126], ['space1', 'space', '快樂頌號太空船', 128, 'G 大調', .05, 123], ['club2', 'club', '雷射森林', 130, 'E 小調', .05, 135], ['night1', 'night', '夜市電音', 134, 'A 小調', .05, 117],
+  ['sport2', 'sport', '活力一二三', 108, 'G 大調', .05, 145], ['sport1', 'sport', '健康操進行曲', 120, 'C 大調', .05, 131],
 ].map(([id, era, title, bpm, key, on, dur]) => ({ id, era, title, bpm, key, on, dur, wave: WAVES[id], url: `music/${id}.mp3` }));
 // 現成歌單
 export const SETS = [
+  ['一起動起來', '帶運動用，拍子清楚', ['sport2', 'oldies3', 'sport1', 'disco3', 'disco2', 'swing2', 'swing3', 'space1']],
   ['時光列車', '從老歌一路播到未來', TRACKS.map(t => t.id)],
   ['懷舊下午', '老歌、爵士、搖滾', TRACKS.filter(t => ['oldies', 'swing', 'rock'].includes(t.era)).map(t => t.id)],
   ['耳熟能詳', '都是聽過的曲調', ['oldies1', 'oldies4', 'oldies2', 'oldies3', 'swing3', 'rock3', 'disco3', 'synth3', 'hiphop3', 'space1']],
@@ -49,6 +54,7 @@ export class Engine extends EventTarget {
     this.deck = [0, 1].map(() => ({ track: null, peaks: null, pos: 0, vis: 0, rate: 1, play: false, time: 0, fx: null, gain: 0, low: 0, dur: 1, off: 0, beats: 0 }));
     this.mixing = null; this.playing = false; this.style = 'auto'; this.bars = 8; this.started = false; this.cache = {}; this.token = 0; this.filter = 0; this.bridgeKind = 'drum'; this.fails = 0;
   }
+  flat() { return { vol: 1, hi: 0, mid: 0, low: 0, filt: 0 }; }
   emit(n, d) { this.dispatchEvent(new CustomEvent(n, { detail: d })); }
   track(id) { return this.lib.find(t => t.id === id); }
   async boot() {
@@ -56,7 +62,7 @@ export class Engine extends EventTarget {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
     c.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    await c.audioWorklet.addModule('mixer-worklet.js');
+    await c.audioWorklet.addModule('mixer-worklet.js?v=d90254bd');
     const w = this.node = new AudioWorkletNode(c, 'dj-mixer', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
     this.master = c.createGain(); this.master.gain.value = this.vol ?? .9;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 3;
@@ -64,30 +70,32 @@ export class Engine extends EventTarget {
     this.padF = c.createBiquadFilter(); this.padF.type = 'highpass'; this.padF.frequency.value = 10; this.padF.Q.value = .9;
     this.delay = c.createDelay(2); this.fb = c.createGain(); this.fb.gain.value = .55; const wet = c.createGain(); wet.gain.value = .8; const dh = c.createBiquadFilter(); dh.type = 'highpass'; dh.frequency.value = 350;
     this.delay.connect(dh).connect(this.fb).connect(this.delay); dh.connect(wet).connect(this.padF);
-    this.ch = [0, 1].map(k => {
-      const f = t => { const b = c.createBiquadFilter(); b.type = t; return b; }, low = f('lowshelf'), hi = f('highshelf'), sweep = f('highpass'), g = c.createGain(), send = c.createGain(), an = c.createAnalyser();
+    this.u = [0, 1].map(() => this.flat()); this.ch = [0, 1].map(k => {
+      const f = t => { const b = c.createBiquadFilter(); b.type = t; return b; }, low = f('lowshelf'), mid = f('peaking'), lp = f('lowpass'), hi = f('highshelf'), sweep = f('highpass'), g = c.createGain(), send = c.createGain(), an = c.createAnalyser();
       low.frequency.value = 220; hi.frequency.value = 4500; sweep.frequency.value = 10; g.gain.value = 0; send.gain.value = 0; an.fftSize = 256;
-      w.connect(low, k); low.connect(hi).connect(sweep).connect(g).connect(this.padF); sweep.connect(send).connect(this.delay); g.connect(an);
-      return { low, hi, sweep, g, send, an, buf: new Uint8Array(256) };
+      mid.frequency.value = 1100; mid.Q.value = .7; lp.frequency.value = 20000; w.connect(low, k); low.connect(mid).connect(lp).connect(hi).connect(sweep).connect(g).connect(this.padF); sweep.connect(send).connect(this.delay); g.connect(an);
+      return { low, mid, lp, hi, sweep, g, send, an, buf: new Uint8Array(256) };
     });
     this.padF.connect(this.master).connect(lim).connect(this.an).connect(c.destination);
+    this.fx = new FX(c, this.padF, this);
     w.port.onmessage = e => this.onmsg(e.data);
   }
   set(param, v, tc = .02) { param.setTargetAtTime(v, this.ctx.currentTime, tc); }
   onmsg(m) {
     if (m.t === 'pos') {
       m.d.forEach((d, k) => { if (!this.deck[k].isYt) Object.assign(this.deck[k], d, { time: m.time }); });
-      this.watch(); if (!this.br) this.mixing = m.mix; this.automate();
-      const d = this.deck[this.live]; if (this.pending !== undefined && !m.mix && !this.br) { const p = this.pending; this.pending = undefined; this.next(p, true); }
+      this.watch(); this.fx.tick(); if (!this.br && !this.man) this.mixing = m.mix; this.automate();
+      const d = this.deck[this.live]; if (this.pending !== undefined && !m.mix && !this.br && !this.man) { const p = this.pending; this.pending = undefined; this.next(p, true); }
     }
     if (m.t === 'mixstart') { this.armed = false; this.emit('mixstart', { mode: m.mode, to: this.deck[1 - this.live].track }); }
     if (m.t === 'mixdone') {
       this.landed(m.to);
     }
+    if (m.t === 'ended' && this.man && m.k === this.man.from) return this.xdrop(true);
     if (m.t === 'ended' && m.k === this.live && !this.mixing) { if (this.deck[1 - this.live].loading) this.ran = true; else this.advance(); }
   }
   landed(to) {
-    const old = this.live; this.live = to; this.mixing = null; this.cur = this.nextIdx; this.set(this.ch[old].send.gain, 0); this.reset(old); this.automate();
+    const old = this.live; this.live = to; this.mixing = null; this.cur = this.nextIdx; this.set(this.ch[old].send.gain, 0); this.u[old] = this.flat(); this.reset(old); this.automate();
     this.emit('live', this.deck[to].track); this.prepare();
   }
   reset(k) { const c = this.ch[k]; this.set(c.low.gain, 0); this.set(c.hi.gain, 0); this.set(c.sweep.frequency, 10); }
@@ -97,6 +105,8 @@ export class Engine extends EventTarget {
     if (m && m.mode === 'blend') {
       const a = m.from, b = m.to, p = m.p; g[a] = 1 - ramp(p, .6, 1); g[b] = ramp(p, 0, .4); const s = ramp(p, .46, .54);
       low[a] = -28 * s; low[b] = -28 * (1 - s); hi[a] = -14 * ramp(p, .55, .95); hi[b] = -8 * (1 - ramp(p, .1, .5)); sw[a] = 10 + 700 * ramp(p, .7, 1) ** 2;
+    } else if (m && m.mode === 'man') {
+      const a = m.from, b = m.to, p = m.p, s = ramp(p, .4, .6); g[a] = Math.cos(p * Math.PI / 2); g[b] = Math.sin(p * Math.PI / 2); low[a] = -26 * s; low[b] = -26 * (1 - s);
     } else if (m && m.mode === 'bridge') {
       const a = m.from, b = m.to; g[a] = 1 - ramp(m.p, .05, .44); g[b] = m.out ? ramp(m.q, 0, 1) : 0; sw[a] = 10 + 500 * ramp(m.p, .1, .44); hi[b] = -8 * (1 - ramp(m.q, 0, 1)); hi[a] = -10 * ramp(m.p, .1, .44);
       for (const k of [a, b]) if (this.deck[k].isYt && (k === b) === !!m.out) this.yt.vol(g[k] * (this.deck[k].track.vol ?? 1) * (this.vol ?? .9));
@@ -105,9 +115,22 @@ export class Engine extends EventTarget {
       if (m.mode === 'echo') { g[a] = 1 - ramp(beats, .85, 1); if (beats < .95) this.set(this.ch[a].send.gain, .9, .01); else this.set(this.ch[a].send.gain, 0, .01); this.delay.delayTime.value = 60 / this.deck[a].track.bpm * .75; }
       else g[a] = 1;
     }
-    for (let k = 0; k < 2; k++) { const c = this.ch[k]; this.set(c.g.gain, g[k] * .85); this.set(c.low.gain, low[k]); this.set(c.hi.gain, hi[k]); this.set(c.sweep.frequency, sw[k]); this.deck[k].gain = g[k]; this.deck[k].low = low[k]; }
+    for (let k = 0; k < 2; k++) { const c = this.ch[k], u = this.u[k], f = u.filt; this.set(c.g.gain, g[k] * .85 * u.vol); this.set(c.low.gain, Math.max(-36, low[k] + u.low)); this.set(c.mid.gain, u.mid); this.set(c.hi.gain, Math.max(-36, hi[k] + u.hi)); this.set(c.sweep.frequency, Math.max(sw[k], f > .04 ? 30 * 130 ** f : 10)); this.set(c.lp.frequency, f < -.04 ? 18000 * .012 ** -f : 20000); this.deck[k].gain = g[k]; this.deck[k].low = low[k]; }
   }
-  get fader() { const m = this.mixing; if (!m) return this.live; const p = m.mode === 'bridge' ? ramp(m.p, .3, .7) : m.mode === 'blend' ? ramp(m.p, .1, .9) : ramp(m.p * 8, .8, 1.2); return m.from ? 1 - p : p; }
+  // ---- 手動：旋鈕、推桿、變速、左右推桿
+  turn(k, what, v) { const u = this.u[k]; if (what === 'vol') u.vol = clamp(v); else if (what === 'filt') u.filt = clamp(v, -1, 1); else u[what] = clamp(v, -1, 1) * (v < 0 ? 30 : 9); }
+  val(k, what) { const u = this.u?.[k]; if (!u) return what === 'vol' ? 1 : 0; const v = u[what]; return what === 'vol' || what === 'filt' ? v : v / (v < 0 ? 30 : 9); }
+  tempo(r) { const k = this.live, d = this.deck[k]; if (d.isYt || this.mixing || !d.track) return false; const v = clamp(r, .88, 1.12); d.rate = v; this.node.port.postMessage({ t: 'rate', k, rate: v }); return true; }
+  xgrab() {
+    if (this.man) return true; const a = this.deck[this.live], b = this.deck[1 - this.live]; if (!this.started || this.hold || this.mixing || this.br || !b.track || b.loading || a.isYt || b.isYt) return false;
+    const r = a.track.bpm / b.track.bpm, sync = r > .78 && r < 1.28 && !a.track.loose && !b.track.loose; this.armed = false; this.man = this.mixing = { mode: 'man', from: this.live, to: 1 - this.live, p: 0 }; this.node.port.postMessage({ t: 'disarm' }); this.node.port.postMessage({ t: 'man', from: this.live, to: 1 - this.live, sync }); return true;
+  }
+  xmove(f) { if (this.man) this.man.p = clamp(this.man.from ? 1 - f : f); }
+  xdrop(force) {
+    const m = this.man; if (!m) return; if (force || m.p > .85) { this.node.port.postMessage({ t: 'manend', keep: m.to, drop: m.from }); this.man = null; this.landed(m.to); return 'done'; }
+    if (m.p < .15) { this.node.port.postMessage({ t: 'manend', keep: m.from, drop: m.to }); this.man = null; this.mixing = null; this.deck[m.to].play = false; this.arm(); return 'back'; } return 'both';
+  }
+  get fader() { const m = this.mixing; if (!m) return this.live; const p = m.mode === 'man' ? m.p : m.mode === 'bridge' ? ramp(m.p, .3, .7) : m.mode === 'blend' ? ramp(m.p, .1, .9) : ramp(m.p * 8, .8, 1.2); return m.from ? 1 - p : p; }
   async fetchBuf(t) {
     if (t.data) return t.data.slice(0);
     if (!this.cache[t.id]) {
@@ -193,7 +216,7 @@ export class Engine extends EventTarget {
     if (!ok) { bd.end(.8); this.br = null; this.mixing = null; A.play = false; this.live = to; this.cur = this.nextIdx; this.emit('error', '這部影片不能在外面的網頁播放，換下一首。'); if (this.fails++ < this.list.length && await this.prepare()) this.cross(); return; }
     B.play = true; bd.end(2.6); run(.45, 1, 2.6, 'p'); await run(0, 1, 2.6, 'q'); this.br = null; if (!B.isYt) this.yt?.show(false); this.landed(to);
   }
-  async mixNow() { if (!this.started || this.mixing || this.br) return; if (this.hold) this.toggle(); if (this.deck[1 - this.live].loading) { this.emit('note', '下一首還在上盤，馬上好。'); return; } this.arm(true); this.emit('note', '下個段落開始接歌'); }
+  async mixNow() { if (this.man) { if (this.auto) return; this.auto = setInterval(() => { const m = this.man; if (!m) { clearInterval(this.auto); this.auto = 0; return; } m.p = Math.min(1, m.p + .03); if (m.p >= 1) { clearInterval(this.auto); this.auto = 0; this.xdrop(true); } }, 40); return; } if (!this.started || this.mixing || this.br) return; if (this.hold) this.toggle(); if (this.deck[1 - this.live].loading) { this.emit('note', '下一首還在上盤，馬上好。'); return; } this.arm(true); this.emit('note', '下個段落開始接歌'); }
   // 選一首歌：排在目前這首後面，載好就接
   async next(id, now = true) {
     if (!this.started) { let i = this.list.indexOf(id); if (i < 0) { this.list.unshift(id); i = 0; } return this.start(i); }
@@ -236,6 +259,8 @@ export class Engine extends EventTarget {
     if (type === 'echo') { this.delay.delayTime.value = 60 / this.bpmNow() * .75; this.set(this.ch[k].send.gain, on ? .6 : 0, .02); return; }
     this.node.port.postMessage({ t: 'pad', k, type, on });
   }
+  async shot(name) { await this.boot(); this.ctx.resume(); this.fx.shot(name); }
+  rawBeat(k) { const d = this.deck[k]; return (d.pos / d.sr + (this.ctx.currentTime - d.time) * d.rate - d.off) * d.track.bpm / 60; }
   levels() {
     if (!this.an) return { bass: 0, all: 0, hi: 0 };
     const y = this.deck[this.live]; if (y.isYt && y.play && !this.br) { const p = Math.exp(-(this.beatOf(this.live) % 1) * 4); for (let i = 0; i < 512; i++) this.freq[i] = Math.max(0, 150 - i * .4 + 70 * Math.sin(i * .7 + performance.now() / 190) + 40 * p); return { bass: .35 + .45 * p, all: .4, hi: .3 }; }
