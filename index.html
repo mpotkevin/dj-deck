@@ -159,11 +159,11 @@ body.foc #hb{right:10px;bottom:14px;margin:0;flex-direction:column;align-items:f
 </aside>
 </div>
 <script type="module">
-import { Engine, ERAS, TRACKS, SETS, waveVal } from './engine.js?v=222a24da';
-import { SHOTS } from './fx.js?v=222a24da';
-import { Coach, OUTFITS } from './coach.js?v=222a24da';
-import { OWN } from './brand.js?v=222a24da';
-import { canYT, ytId, ytIds, ytTitle } from './youtube.js?v=222a24da';
+import { Engine, ERAS, TRACKS, SETS, waveVal } from './engine.js?v=7f5e826b';
+import { SHOTS } from './fx.js?v=7f5e826b';
+import { Coach, OUTFITS } from './coach.js?v=7f5e826b';
+import { OWN } from './brand.js?v=7f5e826b';
+import { canYT, ytId, ytIds, ytTitle } from './youtube.js?v=7f5e826b';
 const $ = i => document.getElementById(i), E = new Engine(), store = { get(k) { try { return JSON.parse(localStorage.getItem('djdeck.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('djdeck.' + k, JSON.stringify(v)); } catch {} } };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); let stage = null, lock = '', filter = 'all', eraNow = 'oldies', tt;
 const toast = (s, act, fn) => { const o = $('toast'); o.textContent = s; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { fn(); o.classList.remove('on'); }; o.append(b); } o.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => { o.classList.remove('on'); o.textContent = ''; }, act ? 6000 : 2400); };
@@ -242,7 +242,7 @@ const tab = n => [0, 1, 2, 3].forEach(i => { $('t' + i).setAttribute('aria-selec
 $('up').onclick = () => { show(false); tab(1); };
 // ---- 簡約模式：只留波形和播放順序
 let vj = null; const pure = on => { document.body.classList.toggle('pure', on); $('vp').setAttribute('aria-pressed', on); $('vp').textContent = on ? '顯示歌單' : '只看畫面'; };
-async function vjOn(on) { if (!on) return vj?.run(false); if (!vj) try { const m = await import('./vj.js?v=222a24da'); vj ??= new m.VJ($('vj'), E); vj.names = m.LOOKS; const c = ERAS[eraNow].c; vj.colors(c); } catch (e) { console.error(e); return; } if (document.body.classList.contains('simple')) vj.run(true); }
+async function vjOn(on) { if (!on) return vj?.run(false); if (!vj) try { const m = await import('./vj.js?v=7f5e826b'); vj ??= new m.VJ($('vj'), E); vj.names = m.LOOKS; const c = ERAS[eraNow].c; vj.colors(c); } catch (e) { console.error(e); return; } if (document.body.classList.contains('simple')) vj.run(true); }
 $('vn').onclick = () => { if (!vj) return; vj.go(vj.m + 1); vj.auto = false; toast(vj.names[vj.m], '自動換', () => { vj.auto = true; }); }; $('vp').onclick = () => { const on = !document.body.classList.contains('pure'); pure(on); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
 function simple(on) { if (on) { show(false); tab(1); P1.scrollTop = 0; } document.body.classList.toggle('simple', on); stage?.pause(on); store.set('simple', on); if (!on) pure(false); vjOn(on); qSig = ''; queue(); }
 $('sm').onclick = () => simple(true); $('s1').onclick = () => simple(false); $('s2').onclick = () => { simple(false); tab(0); };
@@ -321,7 +321,7 @@ $('ownl').onclick = e => { const a = e.target.closest('a'); if (!a || !canYT) re
 // ---- 分享：歌單和設定都放進網址，不經過任何伺服器
 const HOME = 'https://mpotkevin.github.io/dj-deck/', SK = ['sty', 'len', 'brk', 'camo', 'bst', 'fit', 'dst'], b64 = u => btoa(String.fromCharCode(...new TextEncoder().encode(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), d64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const shareUrl = () => { const L = E.list.filter(i => !i.startsWith('my') && E.track(i)), r = (v, n = 1) => Math.round(v * n) / n, o = { n: $('shname').value.trim(), m: $('shm').value, l: L.map(i => { const t = E.track(i); return t.yt ? [t.yt, t.title, r(t.s || 0), r(t.e || 0), r(t.vol ?? 1, 100), r(t.bpm, 10), t.era] : i; }), s: Object.fromEntries(SK.map(k => [k, $(k).value])), k: lock, x: [+coach.sit, +coach.slow, +foc] }; return HOME + '#s=' + b64(JSON.stringify(o)); };
-let qrl; async function qr() { const u = shareUrl(), q = $('qr'); q.style.display = 'none'; if (u.length > 1100) return; try { qrl ??= await import('./qrcode.js?v=222a24da'); const c = (qrl.default || qrl)(0, 'L'); c.addData(u); c.make(); q.innerHTML = c.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); q.style.display = 'block'; } catch {} }
+let qrl; async function qr() { const u = shareUrl(), q = $('qr'); q.style.display = 'none'; if (u.length > 1100) return; try { qrl ??= await import('./qrcode.js?v=7f5e826b'); const c = (qrl.default || qrl)(0, 'L'); c.addData(u); c.make(); q.innerHTML = c.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); q.style.display = 'block'; } catch {} }
 const openShare = () => { const n = E.list.filter(i => !i.startsWith('my')).length, m = E.list.length - n; $('shi').textContent = `包含 ${n} 首歌的順序、接歌方式、場景、教練衣服和帶動風格。${m ? `有 ${m} 首是你自己放進來的檔案，只在這台裝置上，沒辦法分享。` : ''}`; if (!n) return toast('排程裡沒有可以分享的歌'); $('shm').value = ex ? 'ex' : document.body.classList.contains('simple') ? 'simple' : ''; $('shn').hidden = !navigator.share; $('dlg').showModal(); qr(); };
 $('sh').onclick = $('sh2').onclick = openShare; $('shx').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); }; $('shm').onchange = qr; $('shname').onchange = qr;
 $('shc').onclick = async () => { const u = shareUrl(); let ok = 1; try { await navigator.clipboard.writeText(u); } catch { const t = document.createElement('textarea'); t.value = u; $('dlg').append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } $('shc').textContent = ok ? '複製好了' : '複製失敗'; setTimeout(() => { $('shc').textContent = '複製連結'; }, 1800); };
@@ -383,7 +383,7 @@ if (canYT) for (const o of OWN) if (!E.track(o.id)) E.lib.push({ ...ytMake(o.yt,
 $('brk').onchange = e => { E.bridgeKind = e.target.value; sv(); };
 const s0 = store.get('set'); if (s0) { for (const k in s0) if ($(k) && s0[k] != null) $(k).value = s0[k]; E.style = $('sty').value || 'auto'; E.bridgeKind = $('brk').value || 'drum'; if (!store.get('v5')) $('fit').value = 'auto'; store.set('v5', 1); wear(); boostSet = +$('bst').value > 0; boost(); E.bars = +$('len').value || 8; lock = ERAS[s0.lock] ? s0.lock : ''; E.volume(+$('vol').value); } const l0 = store.get('list'); if (Array.isArray(l0)) { const l = l0.filter(i => E.track(i)); if (l.length > 1) E.list = l; if (!store.get('v3') && l.join() === (store.get('v2') ? 'oldies1,oldies2,oldies3,' : '') + 'swing2,swing1,rock1,rock2,disco2,disco1,synth1,synth2,hiphop2,hiphop1,club1,club2') E.list = TRACKS.map(t => t.id); } store.set('v3', 1); if (!store.get('v4') && l0 && E.list.length === 24 && !E.list.includes('sport1')) E.list.push('sport2', 'sport1'); store.set('v4', 1);
 takeGift(); theme(eraOf(E.track(E.list[0]))); draw(); lists(); scenes(); loop(); if (store.get('simple')) simple(true);
-import('./stage.js?v=222a24da').then(m => { try { stage = new m.Stage($('gl'), E, eraNow); stage.onScratch = () => toast('刮盤中'); stage.onCtl = (n, v) => toast(v === undefined ? n : `${n} ${v > .99 ? '最大' : Math.round(v * 100)}`); stage.onPad = (n, on) => fire(n, on); stage.onStart = k => !E.started ? begin() : k === E.live ? E.toggle() : E.mixNow(); stage.onVol = v => { $('vol').value = v; E.volume(v); sv(); }; if (ex) stage.setEx(true, coach); stage.focus = foc; stage.swapTo(0, E.track(E.list[0])); stage.swapTo(1, E.track(E.list[1])); stage.auto = $('camo').value === '1'; stage.to(eraNow); if (document.body.classList.contains('simple')) stage.pause(true); } catch (e) { console.error(e); toast('這個瀏覽器不能顯示 3D 舞台，音樂仍可播放。'); } }).catch(e => { console.error(e); toast('3D 舞台沒有載入，音樂仍可播放。'); });
+import('./stage.js?v=7f5e826b').then(m => { try { stage = new m.Stage($('gl'), E, eraNow); stage.onScratch = () => toast('刮盤中'); stage.onCtl = (n, v) => toast(v === undefined ? n : `${n} ${v > .99 ? '最大' : Math.round(v * 100)}`); stage.onPad = (n, on) => fire(n, on); stage.onStart = k => !E.started ? begin() : k === E.live ? E.toggle() : E.mixNow(); stage.onVol = v => { $('vol').value = v; E.volume(v); sv(); }; if (ex) stage.setEx(true, coach); stage.focus = foc; stage.swapTo(0, E.track(E.list[0])); stage.swapTo(1, E.track(E.list[1])); stage.auto = $('camo').value === '1'; stage.to(eraNow); if (document.body.classList.contains('simple')) stage.pause(true); } catch (e) { console.error(e); toast('這個瀏覽器不能顯示 3D 舞台，音樂仍可播放。'); } }).catch(e => { console.error(e); toast('3D 舞台沒有載入，音樂仍可播放。'); });
 </script>
 </body>
 </html>

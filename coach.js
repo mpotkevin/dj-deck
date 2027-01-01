@@ -1,5 +1,5 @@
-import { HIP, dancePose, rig } from './dancer.js?v=222a24da';
-import { OUTFITS, wardrobe } from './outfits.js?v=222a24da';
+import { HIP, dancePose, rig } from './dancer.js?v=7f5e826b';
+import { OUTFITS, wardrobe } from './outfits.js?v=7f5e826b';
 export { OUTFITS };
 // 帶運動的教練：直接沿用「職能治療師 3D角色素材」，只控制動作
 const H = (L, R, w) => ({ L: { p: L[0], dir: L[1], back: L[2], fist: 0, w }, R: { p: R[0], dir: R[1], back: R[2], fist: 0, w } }), UP = [0, 1, 0], BK = [0, 0, -1], FW = [0, 0, 1];

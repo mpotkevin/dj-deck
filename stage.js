@@ -1,4 +1,4 @@
-import { bird, tint, miniDance } from './brand.js?v=222a24da';
+import { bird, tint, miniDance } from './brand.js?v=7f5e826b';
 // 3D 舞台：前景是雙盤與混音器，後景依年代換場
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ERAS } from './engine.js?v=222a24da';
+import { ERAS } from './engine.js?v=7f5e826b';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), PI = Math.PI, TAU = PI * 2, FLOOR = -2.6;
 const std = (c, r = .5, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: m > .5 ? .75 : .22, ...o });

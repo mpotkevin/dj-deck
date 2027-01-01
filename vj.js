@@ -1,4 +1,4 @@
-import { bird } from './brand.js?v=222a24da';
+import { bird } from './brand.js?v=7f5e826b';
 // 簡約模式的 VJ 背景：六種畫面，跟著拍子、低音和頻譜變化。不做全螢幕閃光，避免刺激眼睛。
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;uniform vec2 R,O;uniform float T,B,K,L,H,M,N,X;uniform vec3 a,b,c;uniform sampler2D F,P,G;

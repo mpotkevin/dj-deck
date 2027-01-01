@@ -1,4 +1,4 @@
-import { bird, tint } from './brand.js?v=222a24da';
+import { bird, tint } from './brand.js?v=7f5e826b';
 // 教練的衣櫃：沿用素材的衣服版型，在執行時畫上新布料、加配件。素材檔不更動。
 export const OUTFITS = { magic: '魔術師禮服', street: '霓虹街頭', gold: '金光外套', disco: '銀河亮片', led: '夜光發光衣', retro: '復古運動', varsity: '校隊外套', jersey: '籃球隊服', sport: '黑白運動風', casual: '白T牛仔褲', coat: '白袍' };
 // 貼圖分區（以 900 為單位）
@@ -40,7 +40,7 @@ export function wardrobe(ch) {
     return { q, ex, D, mat, off: m0 };
   }
   return {
-    wear(k) { if (!DEF[k]) { if (now) { now.q.visible = false; now.ex.forEach(o => { o.visible = false; }); now = null; } cur = k; return k; } if (cur !== k) { if (now) { now.q.visible = false; now.ex.forEach(o => { o.visible = false; }); } now = made[k] ??= build(k); now.q.visible = true; now.ex.forEach(o => { o.visible = true; }); cur = k; } return DEF[k].base; },
+    wear(k) { if (!DEF[k]) { if (now) { now.q.visible = false; now.ex.forEach(o => { o.visible = false; }); now = null; } cur = k; src.sport.visible = k === 'sport'; src.casual.visible = k === 'casual'; return k; } if (cur !== k) { if (now) { now.q.visible = false; now.ex.forEach(o => { o.visible = false; }); } now = made[k] ??= build(k); now.q.visible = true; now.ex.forEach(o => { o.visible = true; }); cur = k; } return DEF[k].base; },
     frame(b) { if (!now) return; now.off.visible = false; const f = Math.exp(-(((b % 1) + 1) % 1) * 3); if (now.D.glow) now.mat.emissiveIntensity = 1 + 1.3 * f; if (now.D.twinkle) { now.mat.emissiveIntensity = .5 + .9 * f; const n = Math.floor(b * 2); now.mat.emissiveMap.offset.set(n % 7 * .0031, n % 5 * .0043); } },
   };
 }
