@@ -53,7 +53,7 @@ body.show #sm,body.show #pd,body.yt #pd,body.show #ex{display:none}.tb[aria-pres
   <div id="yt"><div id="ytp"></div></div>
   <div id="era"><b id="eraW" style="font-family:Lobster">Oldies</b><span id="eraN">1970 懷舊老歌</span></div>
   <div id="open"><div><h1>時光雙盤</h1><button id="go"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 1l17 10L2 21z"/></svg><span id="goT">開場</span></button></div></div>
-  <div id="hud" hidden><b id="hn">原地踏步</b><div id="hc"></div><p id="hx"></p><div id="hb"><button class="tb" id="hs">改坐著做</button><button class="tb" id="hq">加快</button><button class="tb" id="he">結束運動</button></div></div>
+  <div id="hud" hidden><b id="hn">原地踏步</b><div id="hc"></div><p id="hx"></p><div id="hb"><button class="tb" id="hs">改坐著做</button><button class="tb" id="hq">加快</button><button class="tb" id="hf">看全場</button><button class="tb" id="he">結束運動</button></div></div>
   <div id="tools"><button class="tb" id="full" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24"><path id="fp" d="M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM22 15v7h-7v-3h4v-4zM9 22H2v-7h3v4h4z"/></svg><span id="fT">放大<span class="lg">看表演</span></span></button><button class="tb" id="pd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 110 22 11 11 0 010-22zm0 7a4 4 0 100 8 4 4 0 000-8z"/></svg><span>玩<span class="lg"> DJ </span>盤</span></button><button class="tb" id="ex" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M1 9h3v6H1zM5 6h3v12H5zM8 10.500h8v3H8zM16 6h3v12h-3zM20 9h3v6h-3z"/></svg>帶運動</button><button class="tb" id="sc"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M2 4h20v16H2zm2.5 13.5h15L14.500 10l-3.700 5-2.300-2.800z"/></svg><span><span class="lg">換</span>場景</span></button><button class="tb" id="sm"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z"/></svg><span>簡約<span class="lg">模式</span></span></button></div>
   <div id="toast" role="status"></div>
 </section>
@@ -69,7 +69,23 @@ body.show #sm,body.show #pd,body.yt #pd,body.show #ex{display:none}.tb[aria-pres
 select{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px;font-size:16px}input[type=range]{accent-color:var(--a);width:110px;min-height:40px}
 @media(max-width:860px){#deck{padding:6px 12px 8px}#wave{height:58px}#row{gap:8px;margin-top:6px}#play{width:50px;height:50px}#mix{min-height:46px;padding:0 15px}.now b{font-size:15px}#pads{gap:6px;margin-top:7px}.pad{min-height:44px;font-size:14px;padding:0}#opts{display:none}#pads{display:none}body.show #pads{display:grid}}
 </style>
+<style>
+#grip{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:26px;margin:-4px 0 4px;touch-action:none;cursor:ns-resize;font-size:14px;font-weight:700;color:var(--dim)}#grip::before{content:"";position:absolute;inset:-12px 0 -4px}#grip i{width:46px;height:5px;border-radius:3px;background:var(--dim)}#grip:hover{color:var(--ink)}
+body.simple #grip{display:none}
+body.l1:not(.simple) #pads,body.l1:not(.simple) #up,body.l0:not(.simple) #pads,body.l0:not(.simple) #up,body.l0:not(.simple) #wave{display:none}
+body.l1:not(.simple) #wave{height:48px}body.l0:not(.simple) #deck{padding-bottom:6px}body.l0:not(.simple) #row{margin-top:0}body.l0:not(.simple) #play{width:46px;height:46px}body.l0:not(.simple) #mix{min-height:46px}
+@media(max-width:860px){body.l1:not(.show):not(.simple) #app{grid-template-rows:46% auto minmax(0,1fr)}body.l0:not(.show):not(.simple) #app{grid-template-rows:66% auto minmax(0,1fr)}}
+/* 聚焦教練 */
+body.foc #hud{inset:0;max-width:none;pointer-events:none}body.foc #hud>*{position:absolute}body.foc #hud b{left:clamp(12px,2.4vw,34px);top:clamp(8px,2vw,24px);font-size:clamp(32px,5.2vw,76px)}body.foc #hud p{left:clamp(12px,2.4vw,34px);top:calc(clamp(8px,2vw,24px) + clamp(40px,6.2vw,92px));margin:0;font-size:clamp(17px,2vw,26px)}
+body.foc #hc{left:50%;bottom:14px;transform:translateX(-50%);margin:0;gap:clamp(5px,.7vw,10px)}body.foc #hc i{width:clamp(34px,4.6vw,66px);font-size:clamp(20px,2.8vw,40px);border-radius:12px;background:#0a1c40;color:#c3d3f2}body.foc #hc i.on{background:#1f6fe0;color:#fff}body.foc #hc i.on.hot{background:#ff6a2b}
+body.foc #hb{right:10px;bottom:14px;margin:0;flex-direction:column;align-items:flex-end;pointer-events:auto}body.foc #sc{display:none}
+@media(max-width:860px){body.ex.show:not(.foc) #hud{inset:8px 0 0 10px;max-width:none;pointer-events:none}body.ex.show:not(.foc) #hb{position:absolute;left:0;right:10px;bottom:10px;flex-wrap:nowrap;justify-content:center;pointer-events:auto}body.ex.show:not(.foc) #hb .tb{padding:0 11px;font-size:14px}body.foc #hb{left:8px;right:8px;bottom:62px;flex-direction:row;justify-content:center;flex-wrap:nowrap}body.foc #hb .tb{padding:0 11px;font-size:14px}body.foc #hud b{max-width:60%}body.foc:not(.show) #hc{bottom:58px}}
+/* 聚焦影片 */
+@media(min-width:861px){body.show.yt #yt{top:50%;transform:translate(-50%,-50%);height:auto;width:min(calc(100% - 190px),calc((100cqh - 24px)*16/9));max-height:none;max-width:none}body.yt #stage{container-type:size}body.show.yt #tools .tb{flex-direction:column;justify-content:center;gap:3px;width:82px;min-height:60px;padding:4px;border-radius:14px;font-size:13px}body.show.yt #tools{right:6px}}
+@media(max-width:860px){body.show.yt #yt{top:50%;transform:translate(-50%,-50%);width:100%}}
+</style>
 <section id="deck" aria-label="混音控制">
+  <button id="grip" aria-expanded="true" title="拖曳或點一下調整大小"><i></i><span id="gT">縮小面板</span></button>
   <canvas id="wave" role="img" aria-label="現在這首和下一首的波形"></canvas>
   <div id="row"><div class="now" id="nw"><b>還沒開始</b><span>按開場，或直接點一首歌</span></div><div id="mid"><button id="play" aria-label="播放或暫停"><svg width="22" height="24" viewBox="0 0 20 22"><path id="pp" d="M3 1l16 10L3 21z"/></svg></button><button id="mix" disabled>馬上接歌</button></div><div class="now" id="nx"><b>—</b><span>下一首</span></div></div>
   <button id="up"><strong>接下來</strong><span id="upl"></span><em id="upn"></em></button>
@@ -113,6 +129,7 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:8px;mi
     <div class="row"><label for="brk">影片過門</label><select id="brk"><option value="drum">鼓點</option><option value="vinyl">黑膠沙沙聲</option><option value="clap">掌聲</option><option value="none">安靜淡出</option></select></div>
     <div class="row"><label for="camo">鏡頭</label><select id="camo"><option value="1">跟著音樂走</option><option value="0">固定不動</option></select></div>
     <div class="row"><label for="bst">重拍加強</label><input type="range" id="bst" min="0" max="1" step=".05" value="0"></div>
+    <div class="row"><label for="lag">動作對拍<small id="lagT" style="display:block;color:var(--dim)"></small></label><input type="range" id="lag" min="-200" max="400" step="10" value="-30"></div><p class="note">用藍牙喇叭或投影到電視，聲音會比較慢。看到教練動得比重拍早，就往右拉。</p>
     <div class="row"><label for="fit">教練衣服</label><select id="fit"></select></div>
     <div class="row"><label for="vol">音量</label><input type="range" id="vol" min="0" max="1" step=".01" value=".9"></div>
     <p class="note">自動判斷：兩首歌速度相近，就慢慢拉到同速、在中段交換低音；差太多就用回音收尾，下一首準時進來。</p>
@@ -125,10 +142,10 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:8px;mi
 </aside>
 </div>
 <script type="module">
-import { Engine, ERAS, TRACKS, SETS, waveVal } from './engine.js?v=d90254bd';
-import { SHOTS } from './fx.js?v=d90254bd';
-import { Coach, OUTFITS } from './coach.js?v=d90254bd';
-import { canYT, ytId, ytIds, ytTitle } from './youtube.js?v=d90254bd';
+import { Engine, ERAS, TRACKS, SETS, waveVal } from './engine.js?v=b4a4cfaa';
+import { SHOTS } from './fx.js?v=b4a4cfaa';
+import { Coach, OUTFITS } from './coach.js?v=b4a4cfaa';
+import { canYT, ytId, ytIds, ytTitle } from './youtube.js?v=b4a4cfaa';
 const $ = i => document.getElementById(i), E = new Engine(), store = { get(k) { try { return JSON.parse(localStorage.getItem('djdeck.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('djdeck.' + k, JSON.stringify(v)); } catch {} } };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); let stage = null, lock = '', filter = 'all', eraNow = 'oldies', tt;
 const toast = (s, act, fn) => { const o = $('toast'); o.textContent = s; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { fn(); o.classList.remove('on'); }; o.append(b); } o.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => { o.classList.remove('on'); o.textContent = ''; }, act ? 6000 : 2400); };
@@ -216,7 +233,7 @@ $('scn').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setScen
 $('sc').onclick = () => { if (!document.body.classList.contains('show')) return tab(2); const k = YR[(YR.indexOf(eraNow) + 1) % YR.length]; setScene(k); toast(ERAS[k].name); };
 
 // ---- 效果鍵與鍵盤
-const ACT = [['auto', '刮盤', 'KeyA'], ['roll', '連打', 'KeyS'], ['filter', '抽低音', 'KeyD'], ['echo', '回音', 'KeyF'], ['brake', '煞車', 'KeyG'], ['rev', '倒轉', 'KeyH'], ['fill', '過門', 'KeyQ'], ['cheer', '歡呼', 'KeyW'], ['horn', '喇叭', 'KeyE'], ['laser', '雷射', 'KeyR'], ['hey', '嘿！', 'KeyT'], ['boom', '重低音', 'KeyY'], ['next', '下一首', 'Enter'], ['play', '播放暫停', 'Space'], ['left', '推桿往左', 'ArrowLeft'], ['right', '推桿往右', 'ArrowRight'], ['scene', '換場景', 'KeyC'], ['exer', '帶運動', 'KeyX']];
+const ACT = [['auto', '刮盤', 'KeyA'], ['roll', '連打', 'KeyS'], ['filter', '抽低音', 'KeyD'], ['echo', '回音', 'KeyF'], ['brake', '煞車', 'KeyG'], ['rev', '倒轉', 'KeyH'], ['fill', '過門', 'KeyQ'], ['cheer', '歡呼', 'KeyW'], ['horn', '喇叭', 'KeyE'], ['laser', '雷射', 'KeyR'], ['hey', '嘿！', 'KeyT'], ['boom', '重低音', 'KeyY'], ['next', '下一首', 'Enter'], ['play', '播放暫停', 'Space'], ['left', '推桿往左', 'ArrowLeft'], ['right', '推桿往右', 'ArrowRight'], ['scene', '換場景', 'KeyC'], ['exer', '帶運動', 'KeyX'], ['panel', '縮放面板', 'KeyV']];
 const KM = Object.fromEntries(ACT.map(a => [a[0], a[2]])), km0 = { ...KM }, sk = store.get('keys'); if (sk) for (const k in KM) if (typeof sk[k] === 'string') KM[k] = sk[k];
 const kn = c => ({ Space: '空白', Enter: 'Enter', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\', Backquote: '`', ShiftLeft: 'Shift', ShiftRight: 'Shift' })[c] || c.replace(/^Key|^Digit/, '').replace('Numpad', '數字');
 $('pads').innerHTML = ACT.slice(0, 12).map(a => `<button class="pad ${SHOTS[a[0]] ? 's' : ''}" data-p="${a[0]}">${a[1]}<kbd></kbd></button>`).join(''); const pads = [...document.querySelectorAll('.pad')], padOf = n => pads.find(b => b.dataset.p === n);
@@ -236,7 +253,7 @@ addEventListener('keydown', e => {
   if (wait) { e.preventDefault(); if (e.code !== 'Escape' && e.code) { const o = Object.keys(KM).find(k => KM[k] === e.code); if (o) KM[o] = KM[wait]; KM[wait] = e.code; store.set('keys', KM); } wait = null; keysUI(); return; }
   if (e.key === 'Escape') return show(false); if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input:not([type=range]),select,textarea')) return; const n = Object.keys(KM).find(k => KM[k] === e.code); if (!n) return;
   if (e.target.closest('button,a,input') && /Enter|Space|Arrow/.test(e.code)) return; e.preventDefault();
-  if (n === 'play') $('play').click(); else if (n === 'next') E.started ? E.mixNow() : begin(); else if (n === 'left') slide(-1, true); else if (n === 'right') slide(1, true); else if (n === 'scene') { const k = YR[(YR.indexOf(eraNow) + 1) % YR.length]; setScene(k); toast(ERAS[k].name); } else if (n === 'exer') exer(!ex); else fire(n, true);
+  if (n === 'play') $('play').click(); else if (n === 'next') E.started ? E.mixNow() : begin(); else if (n === 'left') slide(-1, true); else if (n === 'right') slide(1, true); else if (n === 'scene') { const k = YR[(YR.indexOf(eraNow) + 1) % YR.length]; setScene(k); toast(ERAS[k].name); } else if (n === 'exer') exer(!ex); else if (n === 'panel') $('grip').click(); else fire(n, true);
 });
 addEventListener('keyup', e => { const n = Object.keys(KM).find(k => KM[k] === e.code); if (n === 'left') slide(-1, false); else if (n === 'right') slide(1, false); else if (n && padOf(n) && !SHOTS[n]) fire(n, false); });
 addEventListener('blur', allUp);
@@ -251,16 +268,28 @@ async function exer(on) {
 }
 let boostSet = false; const boost = () => { E.boost = +$('bst').value; if (E.fx) E.fx.boost = E.boost; };
 $('ex').onclick = () => exer(!ex); $('he').onclick = () => exer(false); $('hs').onclick = () => { coach.sit = !coach.sit; exUI(); store.set('sit', coach.sit); }; $('hq').onclick = () => { coach.slow = !coach.slow; exUI(); }; coach.sit = !!store.get('sit');
-setInterval(() => { if (!ex || !E.started) return; const a = coach.at(E.beatOf(E.live)), n = a.name(a.m); if ($('hn').textContent !== n) $('hn').textContent = n; [...$('hc').children].forEach((q, i) => { q.className = i + 1 === a.count ? 'on' + (i % 4 ? '' : ' hot') : ''; }); const s = a.left <= 8; $('hx').textContent = (s ? `準備：` : '下一個：') + a.name(a.next); $('hx').className = s ? 'soon' : ''; }, 50);
+setInterval(() => { if (!ex || !E.started) return; const a = coach.at((stage && BC.contains('ex') && !E.deck[E.live].isYt ? coach.tot || 0 : Math.max(0, E.beatOf(E.live))) - coach.lag * (E.bpmNow?.() || 100) / 60), n = a.name(a.m); if ($('hn').textContent !== n) $('hn').textContent = n; [...$('hc').children].forEach((q, i) => { q.className = i + 1 === a.count ? 'on' + (i % 4 ? '' : ' hot') : ''; }); const s = a.left <= 8; $('hx').textContent = (s ? `準備：` : '下一個：') + a.name(a.next); $('hx').className = s ? 'soon' : ''; }, 50);
+
+// ---- 面板大小與聚焦
+let lvN = store.get('lvN') ?? 2, lvF = store.get('lvF') ?? 0, foc = store.get('foc') ?? true, ytOff = false; const BC = document.body.classList;
+const big = () => BC.contains('show') && !BC.contains('play') && (ex || BC.contains('yt'));
+function layout() { const l = big() ? lvF : lvN;[0, 1, 2].forEach(i => BC.toggle('l' + i, i === l)); $('gT').textContent = l ? '縮小面板' : '展開面板'; $('grip').setAttribute('aria-expanded', l > 0); BC.toggle('foc', ex && foc && !BC.contains('yt') && !BC.contains('play')); $('hf').textContent = foc ? '看全場' : '聚焦教練'; if (stage) stage.focus = foc; }
+const setLv = l => { l = Math.max(0, Math.min(2, l)); if (big()) store.set('lvF', lvF = l); else store.set('lvN', lvN = l); layout(); };
+{ let g = null, mv = false; const G = $('grip'); G.onpointerdown = e => { g = { y: e.clientY, l: big() ? lvF : lvN }; mv = false; G.setPointerCapture(e.pointerId); }; G.onpointermove = e => { if (!g) return; const d = Math.round((g.y - e.clientY) / 48); if (Math.abs(g.y - e.clientY) > 8) mv = true; if (mv) setLv(g.l + d); }; G.onpointerup = G.onpointercancel = () => { g = null; }; G.onclick = () => { if (mv) { mv = false; return; } setLv((big() ? lvF : lvN) ? 0 : 2); }; }
+$('hf').onclick = () => { store.set('foc', foc = !foc); layout(); };
+// 影片一開始播就自動放大；自己按過返回，這一輪影片就不再打擾
+{ let y0 = false, k0 = ''; new MutationObserver(() => { const y = BC.contains('yt'), k = ['yt', 'show', 'play', 'ex'].map(c => +BC.contains(c)).join(''); if (k === k0) return; k0 = k; if (!y) ytOff = false; if (y && !y0 && !ytOff && !BC.contains('simple') && E.started) { y0 = y; show(true); } y0 = y; layout(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+const lagUI = () => { coach.lag = +$('lag').value / 1000; const v = +$('lag').value; $('lagT').textContent = v > 0 ? `延後 ${v / 1000} 秒` : v < 0 ? `提早 ${-v / 1000} 秒` : '剛好'; }; $('lag').oninput = () => { lagUI(); sv(); };
+setTimeout(() => { lagUI(); layout(); });
 
 // ---- 設定
-const sv = () => store.set('set', { bst: boostSet ? $('bst').value : '0', fit: $('fit').value, sty: $('sty').value, len: $('len').value, lock, camo: $('camo').value, brk: $('brk').value, vol: $('vol').value });
+const sv = () => store.set('set', { bst: boostSet ? $('bst').value : '0', fit: $('fit').value, lag: $('lag').value, sty: $('sty').value, len: $('len').value, lock, camo: $('camo').value, brk: $('brk').value, vol: $('vol').value });
 $('sty').onchange = e => { E.style = e.target.value; if (E.started && !E.mixing) E.arm(); sv(); }; $('len').onchange = e => { E.bars = +e.target.value; if (E.started && !E.mixing) E.arm(); sv(); }; $('vol').oninput = e => { E.volume(+e.target.value); sv(); };
 $('bst').oninput = () => { boostSet = true; boost(); sv(); }; $('fit').onchange = e => { coach.outfit = e.target.value; sv(); };
 $('camo').onchange = e => { if (stage) stage.auto = e.target.value === '1'; sv(); };
-const show = (on, play = false) => { document.body.classList.toggle('show', on); document.body.classList.toggle('play', on && play); if (stage) stage.play = on && play; $('full').setAttribute('aria-pressed', on); $('fT').innerHTML = on ? '返回選歌' : '放大<span class="lg">看表演</span>'; $('fp').setAttribute('d', on ? 'M10 4v5h11v6H10v5L1 12z' : 'M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM22 15v7h-7v-3h4v-4zM9 22H2v-7h3v4h4z'); if (stage) stage.show = on; if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+const show = (on, play = false) => { document.body.classList.toggle('show', on); document.body.classList.toggle('play', on && play); if (stage) stage.play = on && play; $('full').setAttribute('aria-pressed', on); $('fT').innerHTML = on ? '返回選歌' : '放大<span class="lg">看表演</span>'; $('fp').setAttribute('d', on ? 'M10 4v5h11v6H10v5L1 12z' : 'M2 9V2h7v3H5v4zM15 2h7v7h-3V5h-4zM22 15v7h-7v-3h4v-4zM9 22H2v-7h3v4h4z'); if (stage) { stage.show = on; stage.focus = foc; } layout(); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
 $('pd').onclick = () => { show(true, true); toast(innerWidth < 700 && innerHeight > innerWidth ? '轉、推、按都有反應，手機橫放看得到兩張盤' : '旋鈕上下拖，推桿直接推，按鍵用點的'); };
-$('full').onclick = async () => { const on = !document.body.classList.contains('show'); show(on); if (on) try { await document.documentElement.requestFullscreen(); } catch {} }; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) show(false); });
+$('full').onclick = async () => { const on = !document.body.classList.contains('show'); if (!on && BC.contains('yt')) ytOff = true; show(on); if (on) try { await document.documentElement.requestFullscreen(); } catch {} }; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) show(false); });
 
 // ---- YouTube
 const ytSave = () => store.set('yt', E.lib.filter(t => t.yt).map(({ id, yt, title, named, s, e, vol, bpm, era }) => ({ id, yt, title, named, s, e, vol, bpm, era }))), ytMake = (yt, title = 'YouTube 影片') => ({ id: 'yt_' + yt, yt, title, era: 'oldies', bpm: 100, s: 0, e: 0, vol: 1 });
@@ -285,7 +314,7 @@ const W = $('wave'), x = W.getContext('2d'); let ww = 0, wh = 0; const fit = () 
 // 平常畫整首波形；快接歌時放大成對拍畫面
 let zoom = 0;
 function full() {
-  x.clearRect(0, 0, ww, wh); const one = document.body.classList.contains('simple'), rows = one ? 1 : 2, H = wh / rows, live = E.deck[E.live], nx = E.deck[1 - E.live], list = [[live.track || E.track(E.list[0]), live, 1], [nx.loading || nx.track || E.track(E.list[E.started ? E.nextIdx : 1]), nx, 0]];
+  if (ww < 40 || wh < 10) return; x.clearRect(0, 0, ww, wh); const one = document.body.classList.contains('simple'), rows = one ? 1 : 2, H = wh / rows, live = E.deck[E.live], nx = E.deck[1 - E.live], list = [[live.track || E.track(E.list[0]), live, 1], [nx.loading || nx.track || E.track(E.list[E.started ? E.nextIdx : 1]), nx, 0]];
   for (let k = 0; k < rows; k++) {
     const [t, D, on] = list[k]; if (!t) continue; const c = ERAS[t.era].c, n = Math.floor((ww - 16) / 4), b = bars(t, n), mid = H * k + H / 2, a = D.isYt ? t.s || 0 : 0, z = D.isYt ? t.e || D.dur : D.dur, pos = on && E.started ? Math.min(1, Math.max(0, ((D.vis / (D.sr || 1)) + (D.play && !E.hold && !D.fx && !D.isYt ? (E.ctx.currentTime - D.time) * D.rate : 0) - a) / Math.max(1, z - a))) : 0;
     const mx = on && E.armed && !D.isYt && D.dur > 1 ? (E.mixAt * 60 / t.bpm + D.off) / D.dur : 2; if (mx < 1) { x.fillStyle = 'rgba(255,255,255,.1)'; x.fillRect(8 + mx * (ww - 16), H * k + 2, (1 - mx) * (ww - 16), H - 4); }
@@ -296,7 +325,7 @@ function full() {
 W.onclick = e => { if (!E.started) return begin(); if (zoom || E.mixing || E.br) return toast('正在接歌，等一下再跳'); const r = W.getBoundingClientRect(); if (!document.body.classList.contains('simple') && e.clientY > r.top + r.height / 2) return toast('下面是下一首的波形'); E.seekTo(Math.min(1, Math.max(0, (e.clientX - r.left - 8) / (r.width - 16)))); };
 function wave() {
   zoom = E.mixing && E.mixing.mode !== 'bridge' || (E.started && E.armed && E.mixMode !== 'bridge' && !E.deck[E.live].isYt && E.mixAt - E.beatOf(E.live) < 12 && E.mixAt > E.beatOf(E.live)); if (!zoom) return full();
-  x.clearRect(0, 0, ww, wh); const H = wh / 2, pb = Math.max(34, ww / 20), cx = ww * .36; let yts = 0;
+  if (ww < 40 || wh < 10) return; x.clearRect(0, 0, ww, wh); const H = wh / 2, pb = Math.max(34, ww / 20), cx = ww * .36; let yts = 0;
   for (let k = 0; k < 2; k++) {
     const D = E.deck[k], mid = H * k + H / 2; x.fillStyle = 'rgba(255,255,255,.1)'; x.fillRect(0, mid, ww, 1); if (D.track?.isYt || D.isYt) { const a = D.track.s || 0, z = D.track.e || D.dur, p = D.play ? Math.min(1, Math.max(0, (D.pos - a) / Math.max(1, z - a))) : 0, c = ERAS[D.track.era].c; x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(10, mid - 3, ww - 20, 6); x.fillStyle = c[0]; x.fillRect(10, mid - 3, (ww - 20) * p, 6); yts = 1; continue; } if (!D.track || !D.peaks) continue;
     let bt = E.beatOf(k); const t = D.track, c = ERAS[t.era].c, P = D.peaks, vis = D.fx ? (D.vis / D.sr - D.off) * t.bpm / 60 : bt; if (!D.play && !E.mixing && E.armed && k !== E.live) bt = E.beatOf(E.live) - E.mixAt; const B = D.play ? vis : bt;
@@ -313,7 +342,7 @@ if (canYT) { const y = store.get('yt'); E.lib.push(...(Array.isArray(y) ? y.filt
 $('brk').onchange = e => { E.bridgeKind = e.target.value; sv(); };
 const s0 = store.get('set'); if (s0) { for (const k in s0) if ($(k) && s0[k] != null) $(k).value = s0[k]; E.style = $('sty').value || 'auto'; E.bridgeKind = $('brk').value || 'drum'; coach.outfit = $('fit').value || 'sport'; boostSet = +$('bst').value > 0; boost(); E.bars = +$('len').value || 8; lock = ERAS[s0.lock] ? s0.lock : ''; E.volume(+$('vol').value); } const l0 = store.get('list'); if (Array.isArray(l0)) { const l = l0.filter(i => E.track(i)); if (l.length > 1) E.list = l; if (!store.get('v3') && l.join() === (store.get('v2') ? 'oldies1,oldies2,oldies3,' : '') + 'swing2,swing1,rock1,rock2,disco2,disco1,synth1,synth2,hiphop2,hiphop1,club1,club2') E.list = TRACKS.map(t => t.id); } store.set('v3', 1); if (!store.get('v4') && l0 && E.list.length === 24 && !E.list.includes('sport1')) E.list.push('sport2', 'sport1'); store.set('v4', 1);
 theme(eraOf(E.track(E.list[0]))); draw(); lists(); scenes(); loop(); if (store.get('simple')) simple(true);
-import('./stage.js?v=d90254bd').then(m => { try { stage = new m.Stage($('gl'), E, eraNow); stage.onScratch = () => toast('刮盤中'); stage.onCtl = (n, v) => toast(v === undefined ? n : `${n} ${v > .99 ? '最大' : Math.round(v * 100)}`); stage.onPad = (n, on) => fire(n, on); stage.onStart = k => !E.started ? begin() : k === E.live ? E.toggle() : E.mixNow(); stage.onVol = v => { $('vol').value = v; E.volume(v); sv(); }; if (ex) stage.setEx(true, coach); stage.swapTo(0, E.track(E.list[0])); stage.swapTo(1, E.track(E.list[1])); stage.auto = $('camo').value === '1'; stage.to(eraNow); if (document.body.classList.contains('simple')) stage.pause(true); } catch (e) { console.error(e); toast('這個瀏覽器不能顯示 3D 舞台，音樂仍可播放。'); } }).catch(e => { console.error(e); toast('3D 舞台沒有載入，音樂仍可播放。'); });
+import('./stage.js?v=b4a4cfaa').then(m => { try { stage = new m.Stage($('gl'), E, eraNow); stage.onScratch = () => toast('刮盤中'); stage.onCtl = (n, v) => toast(v === undefined ? n : `${n} ${v > .99 ? '最大' : Math.round(v * 100)}`); stage.onPad = (n, on) => fire(n, on); stage.onStart = k => !E.started ? begin() : k === E.live ? E.toggle() : E.mixNow(); stage.onVol = v => { $('vol').value = v; E.volume(v); sv(); }; if (ex) stage.setEx(true, coach); stage.focus = foc; stage.swapTo(0, E.track(E.list[0])); stage.swapTo(1, E.track(E.list[1])); stage.auto = $('camo').value === '1'; stage.to(eraNow); if (document.body.classList.contains('simple')) stage.pause(true); } catch (e) { console.error(e); toast('這個瀏覽器不能顯示 3D 舞台，音樂仍可播放。'); } }).catch(e => { console.error(e); toast('3D 舞台沒有載入，音樂仍可播放。'); });
 </script>
 </body>
 </html>

@@ -14,12 +14,18 @@ export const MOVES = [
 export const OUTFITS = { sport: '黑白運動風', casual: '白T牛仔褲', coat: '白袍' };
 const script = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.append(e); });
 export class Coach {
-  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 720; this.cv.height = 900; this.x = this.cv.getContext('2d'); this.sit = false; this.slow = true; this.outfit = 'sport'; this.ready = false; }
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 720; this.cv.height = 1020; this.x = this.cv.getContext('2d'); this.sit = false; this.slow = true; this.outfit = 'sport'; this.ready = false; this.lag = -.03; }
   load() { return this.p ??= (async () => { if (!window.THREE) await script('coach/three.min.js'); if (!window.OTCharacter) await script('coach/character.js'); this.ch = await window.OTCharacter.create(); this.ready = true; })(); }
-  // 拍數換成現在的動作。每個動作做 32 拍（四個八拍），最後 4 拍預告下一個
-  at(beat) { const b = Math.max(0, beat), len = 32, i = Math.floor(b / len) % MOVES.length, u = this.slow ? 2 : 1, r = b / u, f = r % 1, left = len - b % len; return { m: MOVES[i], next: MOVES[(i + 1) % MOVES.length], w: Math.sin(Math.PI * f) ** .85, s: Math.floor(r) % 2, count: Math.floor(b) % 8 + 1, left, name: m => this.sit && m.sit || m.n }; }
+  // 連續的拍子：換歌或跳段落時，八拍不會斷掉，動作也不會跳
+  clock(raw, id) { if (!Number.isFinite(raw)) return this.tot || 0; if (this.tot != null && (id !== this.id || Math.abs(raw - this.lr) > 2)) this.off = Math.round((this.tot - raw) / 8) * 8; else if (this.tot == null) this.off = 0; this.id = id; this.lr = raw; return this.tot = Math.max(0, raw + this.off); }
+  // 每個動作做 32 拍（四個八拍），最後 8 拍預告下一個。姿勢剛好在拍點上到位、停一下再收回：慢的是 1 到位、2 收回；快的是每拍都到位
+  at(beat) {
+    const b = Math.max(0, beat), len = 32, u = this.slow ? 2 : 1, i = Math.floor((b + u / 2) / len) % MOVES.length, r = b / u, f = r % 1, a = .3, e = v => v * v * (3 - 2 * v);
+    const w = f > 1 - a ? e((f - 1 + a) / a) : f < .5 - a ? 1 : f < .5 ? 1 - e((f - .5 + a) / a) : 0;
+    return { m: MOVES[i], next: MOVES[(i + 1) % MOVES.length], w, s: Math.floor(r + .5) % 2, count: Math.floor(b) % 8 + 1, left: len - (b + u / 2) % len, name: m => this.sit && m.sit || m.n };
+  }
   draw(beat, run, t) {
     if (!this.ready) return; const P = window.OTCharacter.pose(), a = this.at(beat); P.stand = !this.sit; P.g.t = t; P.g.mood = t % 4 > 3.86 ? 'blink' : 'joy'; if (run) { a.m.draw(P, a.w, a.s, this.sit); P.nod = Math.max(P.nod || 0, .5 * Math.max(0, Math.cos(beat % 1 * Math.PI * 2))); }
-    this.x.clearRect(0, 0, 720, 900); this.ch.draw(this.x, 360, 866, 1, P, { outfit: this.outfit, yaw: 0 }); return a;
+    this.x.clearRect(0, 0, 720, 1020); this.ch.draw(this.x, 360, 866, 1, P, { outfit: this.outfit, yaw: 0 }); return a;
   }
 }

@@ -1,7 +1,7 @@
 // 播放、分析、接歌決策
-import { WAVES } from './waves.js?v=d90254bd';
-import { FX } from './fx.js?v=d90254bd';
-import { YT, canYT, Bridge } from './youtube.js?v=d90254bd';
+import { WAVES } from './waves.js?v=b4a4cfaa';
+import { FX } from './fx.js?v=b4a4cfaa';
+import { YT, canYT, Bridge } from './youtube.js?v=b4a4cfaa';
 export const ERAS = {
   oldies: { name: '懷舊老歌', year: '1970', word: 'Oldies', font: 'Lobster',          c: ['#ffa36b', '#2f6fb5', '#fff0dc'], bg: '#0b1c33', panel: '#122a49' },
   swing:  { name: '搖擺爵士', year: '1930', word: 'Swing',  font: 'Limelight',        c: ['#e0a63a', '#a3202e', '#f7e6c0'], bg: '#1f0a0d', panel: '#2d1014' },
@@ -62,7 +62,7 @@ export class Engine extends EventTarget {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
     c.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    await c.audioWorklet.addModule('mixer-worklet.js?v=d90254bd');
+    await c.audioWorklet.addModule('mixer-worklet.js?v=b4a4cfaa');
     const w = this.node = new AudioWorkletNode(c, 'dj-mixer', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
     this.master = c.createGain(); this.master.gain.value = this.vol ?? .9;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 3;
