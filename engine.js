@@ -200,6 +200,7 @@ export class Engine extends EventTarget {
     if (this.mixing || this.br) { this.pending = id; this.emit('note', '這次接完就換這首'); return; }
     let i = this.list.indexOf(id); if (i === this.cur && this.deck[this.live].track.id === id) { this.emit('note', '這首正在播'); return; }
     if (i !== this.cur + 1) { if (i >= 0) { this.list.splice(i, 1); if (i < this.cur) this.cur--; } this.list.splice(this.cur + 1, 0, id); }
+    if (now && this.hold) this.toggle(); // 暫停中點歌：先恢復播放才接得過去
     this.emit('queue'); if (await this.prepare(this.cur + 1) && now) { this.arm(true); this.emit('note', '下個段落就接這首'); }
   }
   add(id) { this.list.push(id); this.emit('queue'); this.refresh(); }
