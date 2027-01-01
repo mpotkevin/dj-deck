@@ -47,11 +47,11 @@ export class Stage {
     const k = this.key = new THREE.SpotLight('#fff', 62, 16, .42, .8, 2); k.position.set(1.4, 6, 3.2); k.target.position.set(0, 0, 0); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.bias = -.0006; k.shadow.camera.near = 2; k.shadow.camera.far = 12; this.s.add(k, k.target);
     this.fa = new THREE.PointLight('#f80', 30, 18, 1.8); this.fa.position.set(-5, 1.8, -3); this.fb = new THREE.PointLight('#08f', 30, 18, 1.8); this.fb.position.set(5, 1.8, -3); this.rim = new THREE.PointLight('#fff', 24, 12, 1.8); this.rim.position.set(0, 3.2, -3); this.s.add(this.fa, this.fb, this.rim);
     this.booth(); this.crowd(); this.sets = {}; this.fadeEra = null; this.eraMix = 1;
-    this.comp = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, 1); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
+    this.comp = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 2 })); this.comp.addPass(new RenderPass(this.s, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, 1); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
     new ResizeObserver(() => this.size()).observe(el); this.size(); this.era = era; this.skin(era, era, 1); this.dress(era, era, 1); this.set(era).g.visible = true;
     this.touch(); this.last = performance.now(); this.slow = 0; r.setAnimationLoop(t => this.frame(t));
   }
-  size() { const w = this.el.clientWidth || 2, h = this.el.clientHeight || 2; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h); this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  size() { const w = this.el.clientWidth || 2, h = this.el.clientHeight || 2; this.top = Math.min(this.base ??= this.dpr, Math.sqrt(1.5e6 / (w * h))); this.dpr = Math.min(this.dpr, this.top); this.r.setPixelRatio(this.dpr); this.r.setSize(w, h); this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
 
   // ---------- 唱盤與混音器
   booth() {
@@ -304,7 +304,11 @@ export class Stage {
   frame(now) {
     const dt = Math.min(.05, (now - this.last) / 1000), raw = now - this.last; this.last = now; const t = now / 1000, E = this.e, L = E.levels(), live = E.deck[E.live], beat = E.started ? Math.max(0, E.beatOf(E.live)) : t * .8, mx = E.mixing, run = E.started && !E.hold;
     // 裝置跟不上時自動降低解析度
-    if (raw < 400 && !document.hidden) { this.avg = (this.avg || 16) * .97 + raw * .03; if (++this.slow > 90 && this.avg > 27 && this.dpr > .8) { this.dpr = Math.max(.8, this.dpr * .8); this.slow = 0; this.avg = 18; this.size(); } }
+    if (!document.hidden && raw < 5000) {
+      this.bad = raw > 38 ? (this.bad || 0) + raw : Math.max(0, (this.bad || 0) - raw * 2); this.good = raw < 22 ? (this.good || 0) + raw : 0;
+      if (this.bad > 1500 && now > (this.hush || 0)) { this.bad = 0; this.hush = now + 1200; this.low = (this.low || 0) + 1; if (this.low > 1) this.bloom.enabled = false; if (this.low > 2) this.key.castShadow = false; if (this.dpr > .6) { this.dpr = Math.max(.6, this.dpr * .75); this.size(); } }
+      if (this.good > 12000 && this.low && (this.up = this.up || 0) < 2) { this.good = 0; this.up++; this.low--; if (this.low < 2) this.bloom.enabled = true; this.dpr = Math.min(this.top, this.dpr / .75); this.size(); }
+    }
     if (this.fadeEra) { const lim = mx ? Math.max(.02, mx.p) : 1; this.ft = Math.min(1, this.ft + dt / (mx ? 3 : 2.4)); if (mx && (mx.mode === 'blend' || mx.mode === 'bridge')) this.ft = Math.min(this.ft, lim); const p = ease(this.ft), a = this.sets[this.era].g, b = this.sets[this.fadeEra].g; a.position.y = -ease(Math.min(1, p / .6)) * 13; b.position.y = -(1 - ease(Math.max(0, Math.min(1, (p - .32) / .68)))) * 13; a.visible = p < .6; b.visible = p > .32; this.skin(this.era, this.fadeEra, p); if (Math.floor(p * 9) !== this.dr) { this.dr = Math.floor(p * 9); this.dress(this.era, this.fadeEra, p); } this.sets[this.era].up(t, beat, L); this.sets[this.fadeEra].up(t, beat, L); if (this.ft >= 1) this.land(); } else this.sets[this.era].up(t, beat, L);
     this.en = (this.en || 0) + ((run ? 1 : .22) - (this.en || 0)) * .04; this.dance(beat, this.en);
     const pop = run ? Math.exp(-(beat % 1) * 4) : 0; this.fa.intensity = 9 + 13 * pop; this.fb.intensity = 9 + 13 * (run ? Math.exp(-((beat + .5) % 1) * 4) : 0); this.rim.intensity = 7 + 7 * pop;
@@ -321,7 +325,7 @@ export class Stage {
     if (this.auto && run) shot = mx && mx.mode !== 'echo' && mx.mode !== 'spin' ? (mx.p < .3 ? 'd' + mx.to : mx.p < .62 ? 'mix' : 'wide') : ['wide', 'floor', 'wide', 'd' + E.live][bar % 4];
     if (this.show) shot = shot === 'wide' && bar % 8 === 6 ? 'high' : shot;
     const f = as < 1.1 ? 1.3 : 1;
-    if (shot === 'wide') { P = dir.clone().multiplyScalar(dist).add(V(sw * .5, -.15, .15)); K = V(sw * .15, .86 * Math.min(1, as * .95), -1.6); if (as > 2.4) { P.multiplyScalar(.8); K.set(sw * .1, .12, -.4); } }
+    if (shot === 'wide') { P = dir.clone().multiplyScalar(dist).add(V(sw * .5, -.15, .15)); K = V(sw * .15, .86 * Math.min(1, as * .95), -1.6); if (this.el.clientHeight < 170) { P.multiplyScalar(.8); K.set(sw * .1, .12, -.4); } }
     else if (shot === 'floor') { P = V(sw * 1.2, 1.75, dist * .62); K = V(sw * .4, .55, -6); }
     else if (shot === 'high') { P = V(sw * 2.4, 3.6, 1.2); K = V(0, -.6, -9); }
     else if (shot === 'mix') { P = V(sw * .5, 2.3 * f, 2.7 * f); K = V(0, .25, -.35); }
